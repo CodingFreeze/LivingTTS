@@ -1,0 +1,457 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Living TTS Preview</title>
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2328644f'/%3E%3Cpath d='M18 39V25h7l12-9v32L25 39h-7z' fill='%23f7fbf7'/%3E%3Cpath d='M43 23c4 5 4 13 0 18' fill='none' stroke='%23f7fbf7' stroke-width='5' stroke-linecap='round'/%3E%3C/svg%3E">
+    <style>
+      :root {
+        color-scheme: light dark;
+        --bg: #f4f2ee;
+        --ink: #181816;
+        --muted: #67635c;
+        --panel: rgba(255, 255, 255, 0.76);
+        --line: rgba(24, 24, 22, 0.12);
+        --accent: #28644f;
+        --accent-ink: #f7fbf7;
+        --warm: #c96d37;
+        --active: rgba(40, 100, 79, 0.12);
+      }
+
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #161716;
+          --ink: #f3efe8;
+          --muted: #b6aea2;
+          --panel: rgba(38, 39, 37, 0.78);
+          --line: rgba(243, 239, 232, 0.14);
+          --accent: #7ac29e;
+          --accent-ink: #102219;
+          --warm: #e2a071;
+          --active: rgba(122, 194, 158, 0.16);
+        }
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        min-height: 100vh;
+        margin: 0;
+        font-family: ui-rounded, "SF Pro Rounded", "Avenir Next", sans-serif;
+        color: var(--ink);
+        background:
+          linear-gradient(135deg, rgba(40, 100, 79, 0.14), transparent 34%),
+          linear-gradient(315deg, rgba(201, 109, 55, 0.18), transparent 38%),
+          var(--bg);
+      }
+
+      main {
+        min-height: 100vh;
+        display: grid;
+        place-items: center;
+        padding: 32px;
+      }
+
+      .shell {
+        width: min(760px, 100%);
+        display: grid;
+        gap: 16px;
+      }
+
+      .menubar {
+        display: flex;
+        justify-content: flex-end;
+        align-items: center;
+        padding: 10px 14px;
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        background: var(--panel);
+        backdrop-filter: blur(24px);
+      }
+
+      .status-item {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 34px;
+        height: 28px;
+        border-radius: 7px;
+        border: 1px solid var(--line);
+      }
+
+      .workspace {
+        display: grid;
+        grid-template-columns: 1fr minmax(280px, 430px);
+        gap: 16px;
+      }
+
+      .document,
+      .player {
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        background: var(--panel);
+        backdrop-filter: blur(24px);
+        box-shadow: 0 24px 60px rgba(0, 0, 0, 0.12);
+      }
+
+      .document {
+        min-height: 310px;
+        padding: 22px;
+      }
+
+      .document h1 {
+        margin: 0 0 16px;
+        font-size: 22px;
+        letter-spacing: 0;
+      }
+
+      .document p {
+        margin: 0 0 14px;
+        color: var(--muted);
+        line-height: 1.55;
+      }
+
+      .document p.active {
+        color: var(--ink);
+        background: var(--active);
+        outline: 1px solid var(--line);
+        border-radius: 8px;
+        padding: 8px 10px;
+        margin-left: -10px;
+      }
+
+      .cursor {
+        color: var(--ink);
+        border-left: 3px solid var(--warm);
+        padding-left: 10px;
+      }
+
+      .player {
+        align-self: start;
+        padding: 16px;
+      }
+
+      .player-header,
+      .controls,
+      .settings {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+
+      .player-header {
+        justify-content: space-between;
+        margin-bottom: 14px;
+      }
+
+      .title {
+        display: grid;
+        gap: 3px;
+      }
+
+      .title strong {
+        font-size: 15px;
+      }
+
+      .title span,
+      label,
+      .segment {
+        color: var(--muted);
+        font-size: 12px;
+      }
+
+      button,
+      select {
+        min-height: 34px;
+        border: 1px solid var(--line);
+        border-radius: 7px;
+        background: transparent;
+        color: var(--ink);
+        font: inherit;
+      }
+
+      button {
+        padding: 0 12px;
+        cursor: pointer;
+      }
+
+      button.primary {
+        border-color: transparent;
+        background: var(--accent);
+        color: var(--accent-ink);
+      }
+
+      select {
+        width: 100%;
+        padding: 0 8px;
+        cursor: pointer;
+      }
+
+      .excerpt {
+        margin: 14px 0;
+        padding: 12px;
+        border-radius: 8px;
+        background: rgba(128, 128, 128, 0.08);
+        line-height: 1.45;
+      }
+
+      .controls {
+        margin-bottom: 14px;
+      }
+
+      .settings {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+      }
+
+      .settings.three {
+        grid-template-columns: 1fr 1fr 1fr;
+        margin-top: 10px;
+      }
+
+      .progress {
+        height: 6px;
+        overflow: hidden;
+        border-radius: 999px;
+        background: rgba(128, 128, 128, 0.16);
+        margin-bottom: 14px;
+      }
+
+      .progress span {
+        display: block;
+        width: 0%;
+        height: 100%;
+        background: var(--accent);
+        transition: width 220ms ease;
+      }
+
+      .pin-active {
+        color: var(--warm);
+        border-color: currentColor;
+      }
+
+      @media (max-width: 720px) {
+        main {
+          padding: 18px;
+        }
+
+        .workspace,
+        .settings {
+          grid-template-columns: 1fr;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <section class="shell" aria-label="Living TTS preview">
+        <div class="menubar">
+          <div class="status-item" aria-label="Living TTS menu bar item">◌</div>
+        </div>
+
+        <div class="workspace">
+          <article class="document">
+            <h1>Reading Queue</h1>
+            <p class="cursor active" data-line="0">Living TTS starts from the caret and keeps reading forward until Stop is pressed.</p>
+            <p data-line="1">Markdown, links, bullets, and chat formatting are cleaned before they reach the speech backend.</p>
+            <p data-line="2">English voices are shown by default, with Voxtral Local available when a local model server is running.</p>
+          </article>
+
+          <aside class="player" aria-label="Mini player">
+            <div class="player-header">
+              <div class="title">
+                <strong>Living TTS</strong>
+                <span id="status">Ready</span>
+              </div>
+              <button id="pin" aria-label="Pin mini player" title="Pin mini player">⌖</button>
+            </div>
+
+            <div id="segment" class="segment">1 of 3 · from cursor</div>
+            <div id="excerpt" class="excerpt">Living TTS starts from the caret and keeps reading forward until Stop is pressed.</div>
+            <div class="progress" aria-label="Playback progress"><span id="progress"></span></div>
+
+            <div class="controls">
+              <button id="play" class="primary">Play</button>
+              <button id="stop">Stop</button>
+            </div>
+
+            <div class="settings">
+              <label>
+                Speed
+                <select id="speed">
+                  <option value="0.75">0.75x</option>
+                  <option value="1" selected>1.00x</option>
+                  <option value="1.25">1.25x</option>
+                  <option value="1.5">1.50x</option>
+                  <option value="2">2.00x</option>
+                </select>
+              </label>
+
+              <label>
+                Backend
+                <select id="backend">
+                  <option>System Voice</option>
+                  <option>Voxtral Local</option>
+                </select>
+              </label>
+            </div>
+
+            <div class="settings three">
+              <label>
+                Read
+                <select id="readMode">
+                  <option value="cursor">From Cursor</option>
+                  <option value="selected">Selected Text</option>
+                </select>
+              </label>
+
+              <label>
+                Voice
+                <select id="voice">
+                  <option>Ava</option>
+                  <option>Samantha</option>
+                  <option>Daniel</option>
+                </select>
+              </label>
+
+              <label>
+                Queue
+                <select id="queueStart">
+                  <option value="0">Line 1</option>
+                  <option value="1">Line 2</option>
+                  <option value="2">Line 3</option>
+                </select>
+              </label>
+            </div>
+          </aside>
+        </div>
+      </section>
+    </main>
+    <script>
+      const lines = Array.from(document.querySelectorAll("[data-line]"));
+      const playButton = document.querySelector("#play");
+      const stopButton = document.querySelector("#stop");
+      const pinButton = document.querySelector("#pin");
+      const statusEl = document.querySelector("#status");
+      const segmentEl = document.querySelector("#segment");
+      const excerptEl = document.querySelector("#excerpt");
+      const progressEl = document.querySelector("#progress");
+      const speedEl = document.querySelector("#speed");
+      const backendEl = document.querySelector("#backend");
+      const readModeEl = document.querySelector("#readMode");
+      const queueStartEl = document.querySelector("#queueStart");
+      const voiceEl = document.querySelector("#voice");
+
+      const state = {
+        playing: false,
+        pinned: false,
+        currentIndex: Number(queueStartEl.value),
+        timer: null
+      };
+
+      function startIndex() {
+        return Number(queueStartEl.value);
+      }
+
+      function activeIndices() {
+        const start = startIndex();
+        if (readModeEl.value === "selected") {
+          return [start];
+        }
+        return lines.slice(start).map((_, index) => start + index);
+      }
+
+      function currentPosition(indices) {
+        return Math.max(indices.indexOf(state.currentIndex), 0);
+      }
+
+      function update() {
+        const indices = activeIndices();
+        const position = currentPosition(indices);
+        const visibleIndex = indices[position] ?? 0;
+        const activeLine = lines[visibleIndex] || lines[0];
+
+        lines.forEach((line) => line.classList.toggle("active", line === activeLine));
+        excerptEl.textContent = activeLine.textContent.trim();
+        statusEl.textContent = state.playing ? `Reading with ${backendEl.value} · ${voiceEl.value}` : "Ready";
+        playButton.textContent = state.playing ? "Pause" : "Play";
+        segmentEl.textContent = `${position + 1} of ${indices.length} · ${readModeEl.options[readModeEl.selectedIndex].text.toLowerCase()}`;
+        progressEl.style.width = `${((position + 1) / indices.length) * 100}%`;
+        pinButton.classList.toggle("pin-active", state.pinned);
+      }
+
+      function tick() {
+        if (!state.playing) return;
+
+        const delay = Math.max(700, 1800 / Number(speedEl.value));
+        state.timer = window.setTimeout(() => {
+          const indices = activeIndices();
+          const nextPosition = currentPosition(indices) + 1;
+          if (nextPosition >= indices.length) {
+            state.playing = false;
+            update();
+            return;
+          }
+
+          state.currentIndex = indices[nextPosition];
+          update();
+          tick();
+        }, delay);
+      }
+
+      function clearTimer() {
+        if (state.timer) {
+          window.clearTimeout(state.timer);
+          state.timer = null;
+        }
+      }
+
+      playButton.addEventListener("click", () => {
+        clearTimer();
+        state.playing = !state.playing;
+        const indices = activeIndices();
+        if (state.playing && !indices.includes(state.currentIndex)) {
+          state.currentIndex = indices[0];
+        }
+        update();
+        tick();
+      });
+
+      stopButton.addEventListener("click", () => {
+        clearTimer();
+        state.playing = false;
+        state.currentIndex = startIndex();
+        update();
+      });
+
+      pinButton.addEventListener("click", () => {
+        state.pinned = !state.pinned;
+        update();
+      });
+
+      queueStartEl.addEventListener("change", () => {
+        state.currentIndex = startIndex();
+        update();
+      });
+
+      readModeEl.addEventListener("change", () => {
+        state.currentIndex = startIndex();
+        update();
+      });
+
+      speedEl.addEventListener("change", () => {
+        if (state.playing) {
+          clearTimer();
+          tick();
+        }
+      });
+
+      backendEl.addEventListener("change", update);
+      voiceEl.addEventListener("change", update);
+      update();
+    </script>
+  </body>
+</html>
