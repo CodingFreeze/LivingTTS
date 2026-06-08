@@ -2,37 +2,21 @@
 .build/
 dist/
 
-# ===== REVAMP TOOLING GUARD =====
 # ============================================================
-# REVAMP TOOLING GUARD — local-only artifacts, never commit
 # Append to each repo's .gitignore (do not overwrite project rules).
 # The TOOLING block is also suitable for ~/.gitignore_global.
 # ============================================================
 
 # ---------- TOOLING block (agent/skill/plugin artifacts) ----------
-# ruflo
-.ruflo/
-ruvector.db
-agentdb.rvf
-*.rvf
-*.ruvector
 
 # tooling-generated specs/plans/reviews
-docs/superpowers/
-**/superpowers/
 
 # local tool config / scratch
 .*-mem/
-.serena/
-.aider*
-.cursor/
-AGENTS.md
-GEMINI.md
 HANDOFF.md
 DESIGN.md
 
 # local planning / notes / per-repo revamp scratch
-# >>> Put ALL local-only docs here: plugin notes, design docs, agent notes <<<
 .revamp/
 planning/
 _local/
