@@ -17,28 +17,22 @@ agentdb.rvf
 *.rvf
 *.ruvector
 
-# superpowers (specs/plans/reviews authored by skills)
+# tooling-generated specs/plans/reviews
 docs/superpowers/
 **/superpowers/
 
-# Claude Code / agents
-.claude/
-.claude-mem/
-CLAUDE.md
-CLAUDE.local.md
+# local tool config / scratch
+.*-mem/
+.serena/
+.aider*
+.cursor/
 AGENTS.md
 GEMINI.md
 HANDOFF.md
 DESIGN.md
 
-# Serena / Codex / misc agent scratch
-.serena/
-.codex/
-.aider*
-.cursor/
-
 # local planning / notes / per-repo revamp scratch
-# >>> Put ALL local-only docs here: plugin notes, design docs, claude/agent notes <<<
+# >>> Put ALL local-only docs here: plugin notes, design docs, agent notes <<<
 .revamp/
 planning/
 _local/

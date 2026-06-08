@@ -122,9 +122,3 @@ app.
 swift test
 ./script/build_and_run.sh --verify
 ```
-
-## Note on AI assistance
-
-This project was built with an AI-assisted, spec-driven workflow. The
-architecture, on-device privacy model, protocol-driven backend design, and code
-were authored and reviewed by me.
