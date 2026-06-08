@@ -52,6 +52,33 @@ final class LivingTTSTests: XCTestCase {
         XCTAssertFalse(cleaned.spokenText.contains("😊"))
     }
 
+    func testMarkdownCleaningStripsEmphasisListsAndCitations() {
+        let cleaner = MarkdownTextCleaningService()
+        let cleaned = cleaner.clean(
+            CapturedText(
+                rawText: """
+                1. **Bold** and _italic_ and *also italic* text.
+                2. A claim with a citation [1] and another 【ref】.
+
+                ---
+
+                (Source: example.com) trailing note.
+                """,
+                source: .manualPaste
+            )
+        )
+
+        let spoken = cleaned.spokenText
+        XCTAssertTrue(spoken.contains("Bold and italic and also italic text."))
+        XCTAssertFalse(spoken.contains("**"))
+        XCTAssertFalse(spoken.contains("_"))
+        XCTAssertFalse(spoken.contains("[1]"))
+        XCTAssertFalse(spoken.contains("【ref】"))
+        XCTAssertFalse(spoken.contains("---"))
+        XCTAssertFalse(spoken.contains("Source:"))
+        XCTAssertFalse(spoken.contains("1."))
+    }
+
     @MainActor
     func testVoxtralLocalExposesMultiplePresetVoices() {
         let backend = VoxtralLocalTTSBackend()
