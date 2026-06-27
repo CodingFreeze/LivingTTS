@@ -6,6 +6,8 @@
 ![Platform: macOS 14+](https://img.shields.io/badge/platform-macOS%2014%2B-blue)
 ![Swift 6](https://img.shields.io/badge/Swift-6.0-orange)
 
+> ⚠️ **Status — work in progress (paused).** _Update June 27, 2026:_ I started Living TTS and got the core working, but it doesn't fully behave as planned yet. I'm archiving it for now and intend to come back and finish it when I have the time.
+
 Living TTS is a native macOS menu-bar utility that reads text aloud. Put your
 cursor anywhere, hit a global hotkey, and it speaks from the caret forward —
 cleaning away Markdown, links, bullets, and chat formatting before the words ever
