@@ -3,8 +3,6 @@ import Foundation
 
 @MainActor
 final class SystemTTSBackend: NSObject, TTSBackend {
-    let id = "system"
-    let displayName = "System Voice"
     let supportedSpeedRange: ClosedRange<Double> = AppPreferences.supportedSpeedRange
 
     var playbackStateDidChange: ((PlaybackState) -> Void)?

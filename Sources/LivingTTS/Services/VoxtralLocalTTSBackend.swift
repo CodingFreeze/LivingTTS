@@ -3,8 +3,6 @@ import Foundation
 
 @MainActor
 final class VoxtralLocalTTSBackend: NSObject, TTSBackend {
-    let id = "voxtral-local"
-    let displayName = "Voxtral Local"
     let supportedSpeedRange: ClosedRange<Double> = AppPreferences.supportedSpeedRange
 
     var playbackStateDidChange: ((PlaybackState) -> Void)?
