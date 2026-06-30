@@ -98,6 +98,23 @@ struct ControlPanelBadge: View {
     }
 }
 
+extension ControlPanelTheme {
+    static func badgeDescriptor(for state: PlaybackState) -> (text: String, fill: Color, foreground: Color) {
+        switch state {
+        case .idle:
+            return ("Ready", accentGreenFill, accentGreenText)
+        case .capturing, .cleaning, .preparingSpeech:
+            return ("Working", accentYellowFill, accentYellowText)
+        case .speaking:
+            return ("Reading", accentBlueFill, accentBlueText)
+        case .paused:
+            return ("Paused", accentBlueFill, accentBlueText)
+        case .error:
+            return ("Needs Attention", accentRedFill, accentRedText)
+        }
+    }
+}
+
 struct ControlPanelPrimaryButtonStyle: ButtonStyle {
     func makeBody(configuration: Configuration) -> some View {
         ControlPanelPrimaryButton(configuration: configuration)
