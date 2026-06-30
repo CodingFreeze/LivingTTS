@@ -3,8 +3,6 @@ import Foundation
 
 @MainActor
 final class QwenLocalTTSBackend: NSObject, TTSBackend {
-    let id = "qwen-local"
-    let displayName = "Qwen Local"
     let supportedSpeedRange: ClosedRange<Double> = AppPreferences.supportedSpeedRange
 
     var playbackStateDidChange: ((PlaybackState) -> Void)?

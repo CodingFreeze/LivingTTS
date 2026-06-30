@@ -29,10 +29,7 @@ struct MarkdownTextCleaningService: TextCleaningService {
         text = normalizeLines(in: text)
         text = text.condensedWhitespace()
 
-        return CleanedText(
-            original: capturedText.rawText,
-            spokenText: text
-        )
+        return CleanedText(spokenText: text)
     }
 
     private func replaceCodeBlocks(in text: String) -> String {

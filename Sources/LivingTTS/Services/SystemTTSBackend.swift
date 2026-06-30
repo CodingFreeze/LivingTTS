@@ -3,8 +3,6 @@ import Foundation
 
 @MainActor
 final class SystemTTSBackend: NSObject, TTSBackend {
-    let id = "system"
-    let displayName = "System Voice"
     let supportedSpeedRange: ClosedRange<Double> = AppPreferences.supportedSpeedRange
 
     var playbackStateDidChange: ((PlaybackState) -> Void)?
@@ -199,7 +197,7 @@ final class SystemTTSBackend: NSObject, TTSBackend {
 
     private func voiceRank(_ voice: AVSpeechSynthesisVoice) -> Int {
         let languageBonus = voice.language.lowercased() == Locale.current.identifier.lowercased() ? 2 : 0
-        let nameBonus = preferredEnglishVoiceNames.contains(voice.name.lowercased()) ? 3 : 0
+        let nameBonus = Self.preferredEnglishVoiceNames.contains(voice.name.lowercased()) ? 3 : 0
         let qualityScore: Int
         switch voice.quality {
         case .premium:
@@ -213,18 +211,16 @@ final class SystemTTSBackend: NSObject, TTSBackend {
         return qualityScore + languageBonus + nameBonus
     }
 
-    private var preferredEnglishVoiceNames: Set<String> {
-        [
-            "ava",
-            "allison",
-            "samantha",
-            "tom",
-            "daniel",
-            "serena",
-            "jamie",
-            "zoe"
-        ]
-    }
+    private static let preferredEnglishVoiceNames: Set<String> = [
+        "ava",
+        "allison",
+        "samantha",
+        "tom",
+        "daniel",
+        "serena",
+        "jamie",
+        "zoe"
+    ]
 }
 
 extension SystemTTSBackend: @preconcurrency AVSpeechSynthesizerDelegate {

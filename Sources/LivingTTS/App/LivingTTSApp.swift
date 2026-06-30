@@ -27,7 +27,6 @@ struct LivingTTSApp: App {
             defer: false
         )
         window.title = AppConfig.displayName
-        window.setContentSize(NSSize(width: 760, height: 560))
         window.minSize = NSSize(width: 700, height: 520)
         window.maxSize = NSSize(width: 1400, height: 1200)
         window.isReleasedWhenClosed = false
