@@ -272,14 +272,3 @@ private struct ControlPanelHeaderButton: View {
         return isActive ? ControlPanelTheme.accentBlueFill : ControlPanelTheme.controlFill
     }
 }
-
-extension View {
-    func controlPanelPickerShell() -> some View {
-        self
-            .background(ControlPanelTheme.controlFill, in: RoundedRectangle(cornerRadius: 7, style: .continuous))
-            .overlay(
-                RoundedRectangle(cornerRadius: 7, style: .continuous)
-                    .stroke(ControlPanelTheme.controlBorder, lineWidth: 1)
-            )
-    }
-}
