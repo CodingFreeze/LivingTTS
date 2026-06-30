@@ -2,8 +2,6 @@ import Foundation
 
 @MainActor
 protocol TTSBackend: AnyObject {
-    var id: String { get }
-    var displayName: String { get }
     var supportedSpeedRange: ClosedRange<Double> { get }
     var playbackStateDidChange: ((PlaybackState) -> Void)? { get set }
     var progressDidChange: ((SpeechProgress?) -> Void)? { get set }

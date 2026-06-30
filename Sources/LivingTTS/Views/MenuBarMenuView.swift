@@ -76,40 +76,7 @@ struct MenuBarMenuView: View {
     }
 
     private var statusBadge: some View {
-        let palette = badgePalette
-
-        return ControlPanelBadge(
-            text: badgeText,
-            fill: palette.fill,
-            foreground: palette.foreground
-        )
-    }
-
-    private var badgeText: String {
-        switch appController.playbackState {
-        case .idle:
-            return "Ready"
-        case .capturing, .cleaning, .preparingSpeech:
-            return "Working"
-        case .speaking:
-            return "Reading"
-        case .paused:
-            return "Paused"
-        case .error:
-            return "Needs Attention"
-        }
-    }
-
-    private var badgePalette: (fill: Color, foreground: Color) {
-        switch appController.playbackState {
-        case .idle:
-            return (ControlPanelTheme.accentGreenFill, ControlPanelTheme.accentGreenText)
-        case .capturing, .cleaning, .preparingSpeech:
-            return (ControlPanelTheme.accentYellowFill, ControlPanelTheme.accentYellowText)
-        case .speaking, .paused:
-            return (ControlPanelTheme.accentBlueFill, ControlPanelTheme.accentBlueText)
-        case .error:
-            return (ControlPanelTheme.accentRedFill, ControlPanelTheme.accentRedText)
-        }
+        let descriptor = ControlPanelTheme.badgeDescriptor(for: appController.playbackState)
+        return ControlPanelBadge(text: descriptor.text, fill: descriptor.fill, foreground: descriptor.foreground)
     }
 }
